@@ -296,8 +296,6 @@ button.primary {
   }
 </style>
 </head>
-</style>
-</head>
 
 <body>
 
@@ -319,29 +317,39 @@ button.primary {
       </div>
     </div>
 
+    <div class="start-select-box">
+      <label for="clefSelect">Notenschlüssel wählen:</label>
+      <select id="clefSelect">
+        <option value="bass">Bassschlüssel</option>
+        <option value="treble">Violinschlüssel</option>
+        <option value="alto">Altschlüssel</option>
+        <option value="tenor">Tenorschlüssel</option>
+        <option value="mixed">Alle Schlüssel gemischt</option>
+      </select>
+    </div>
+
     <button id="startQuizBtn" class="start-btn">Quiz starten →</button>
   </div>
 </div>
 
 <div class="container">
 
-  <h1>🎹 Noten-Quiz</h1>
+  <h1>🎹 Noten-Quiz von Nicetato</h1>
 
   <div class="controls">
-    <select id="clefSelect">
-      <option value="bass">Bassschlüssel</option>
-      <option value="treble">Violinschlüssel</option>
-      <option value="alto">Altschlüssel</option>
-      <option value="tenor">Tenorschlüssel</option>
-      <option value="mixed">Alle Schlüssel gemischt</option>
-    </select>
-
     <select id="difficulty">
       <option value="easy">Leicht – ohne Vorzeichen</option>
       <option value="medium">Mittel – #</option>
       <option value="hard">Schwer – # und b</option>
       <option value="expert">Experte – großer Tonumfang</option>
     </select>
+  </div>
+
+<div class="container">
+
+  <h1>🎹 Noten-Quiz</h1>
+
+  <div class="controls">
   </div>
 
   <div class="stats">
@@ -872,8 +880,9 @@ document.getElementById("difficulty").addEventListener(
 createKeyboard();
 newQuestion();
   
-</script>
+
 // --- Highscore & Startbildschirm Logik ---
+  
 let currentStreak = 0;
 let bestCorrect = Number(localStorage.getItem("notenquiz_bestCorrect") || 0);
 let bestStreak = Number(localStorage.getItem("notenquiz_bestStreak") || 0);
@@ -910,5 +919,6 @@ if (startBtn) {
 }
 
 updateHighscoreDisplay();
+</script>
 </body>
 </html>
