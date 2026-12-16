@@ -871,7 +871,44 @@ document.getElementById("difficulty").addEventListener(
 
 createKeyboard();
 newQuestion();
+  
 </script>
+// --- Highscore & Startbildschirm Logik ---
+let currentStreak = 0;
+let bestCorrect = Number(localStorage.getItem("notenquiz_bestCorrect") || 0);
+let bestStreak = Number(localStorage.getItem("notenquiz_bestStreak") || 0);
 
+function updateHighscoreDisplay() {
+  const bestCorrectEl = document.getElementById("hsBestCorrect");
+  const bestStreakEl = document.getElementById("hsBestStreak");
+  if (bestCorrectEl) bestCorrectEl.textContent = bestCorrect + " Richtig";
+  if (bestStreakEl) bestStreakEl.textContent = bestStreak + " in Folge";
+}
+
+function recordAnswerForHighscore(isCorrect, totalCorrectNow) {
+  if (isCorrect) {
+    currentStreak++;
+    if (currentStreak > bestStreak) {
+      bestStreak = currentStreak;
+      localStorage.setItem("notenquiz_bestStreak", bestStreak);
+    }
+    if (totalCorrectNow > bestCorrect) {
+      bestCorrect = totalCorrectNow;
+      localStorage.setItem("notenquiz_bestCorrect", bestCorrect);
+    }
+  } else {
+    currentStreak = 0;
+  }
+  updateHighscoreDisplay();
+}
+
+const startBtn = document.getElementById("startQuizBtn");
+if (startBtn) {
+  startBtn.addEventListener("click", () => {
+    document.getElementById("startScreen").classList.add("hidden");
+  });
+}
+
+updateHighscoreDisplay();
 </body>
 </html>
