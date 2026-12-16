@@ -411,8 +411,23 @@ function createKeyboard() {
   whiteKeysElement.innerHTML = "";
   blackKeysElement.innerHTML = "";
 
-  const startMidi = 36; // C2
-  const endMidi = 96;   // C7
+    const selectedClef = document.getElementById("clefSelect").value;
+  let startMidi = 36; // Standard: C2
+  let endMidi = 96;   // Standard: C7
+
+  if (selectedClef === "bass") {
+    startMidi = 36; // C2 (tiefes C)
+    endMidi = 65;   // F4 (über der oberen Linie)
+  } else if (selectedClef === "treble") {
+    startMidi = 55; // G3 (unter dem Violinschlüssel)
+    endMidi = 88;   // E6 (hohe Hilfslinien)
+  } else if (selectedClef === "alto") {
+    startMidi = 45; // A2
+    endMidi = 76;   // E5
+  } else if (selectedClef === "tenor") {
+    startMidi = 43; // G2
+    endMidi = 74;   // D5
+  }
 
   let whiteIndex = 0;
   const whiteMidiNumbers = [];
