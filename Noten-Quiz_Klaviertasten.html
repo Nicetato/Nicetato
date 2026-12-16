@@ -1,0 +1,745 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noten-Quiz mit Klavier</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/soundfont-player/0.12.0/soundfont-player.min.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f2f5fa;
+  color: #243047;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+  padding: 24px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 5px 25px #24304718;
+}
+
+h1 {
+  text-align: center;
+  margin-top: 0;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+select, button {
+  font-size: 16px;
+  padding: 10px 14px;
+  border: 1px solid #ccd4e0;
+  border-radius: 9px;
+  background: white;
+  cursor: pointer;
+}
+
+button.primary {
+  background: #315ee8;
+  color: white;
+  border: 0;
+}
+
+.stats {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin: 16px 0;
+  font-weight: bold;
+}
+
+.staff-wrap {
+  max-width: 570px;
+  margin: 20px auto;
+  text-align: center;
+}
+
+.staff-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.clef-name {
+  font-weight: bold;
+  color: #58677f;
+  margin-bottom: 4px;
+}
+
+.feedback {
+  min-height: 32px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 18px;
+  margin: 12px 0;
+}
+
+.feedback.good { color: #159447; }
+.feedback.bad { color: #d33b45; }
+
+.keyboard-heading {
+  text-align: center;
+  font-weight: bold;
+  margin: 25px 0 10px;
+}
+
+.keyboard-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 2px 16px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.keyboard {
+  position: relative;
+  height: 165px;
+  width: max-content;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* Weiße Tasten liegen in einer eigenen Reihe */
+.white-keys {
+  display: flex;
+  position: relative;
+  height: 150px;
+}
+
+.white-key {
+  position: relative;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 150px;
+  background: linear-gradient(to right, #eee, #fff 18%, #fff 85%, #ddd);
+  border: 1px solid #8993a3;
+  border-radius: 0 0 5px 5px;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.white-key:active {
+  background: #dce5f5;
+}
+
+.white-key .key-label {
+  position: absolute;
+  bottom: 7px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+  color: #667085;
+}
+
+/* Schwarze Tasten liegen darüber und werden an den Grenzen
+   der weißen Tasten exakt zentriert positioniert. */
+.black-keys {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.black-key {
+  position: absolute;
+  top: 0;
+  width: 27px;
+  height: 95px;
+  background: linear-gradient(to right, #111, #333 55%, #080808);
+  border: 1px solid #050505;
+  border-radius: 0 0 5px 5px;
+  box-shadow: 0 3px 4px #0005;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 3;
+}
+
+.black-key:active {
+  background: #555;
+}
+
+.white-key.correct {
+  background: #8de0a7;
+}
+
+.white-key.wrong {
+  background: #f4a0a0;
+}
+
+.black-key.correct {
+  background: #159447;
+}
+
+.black-key.wrong {
+  background: #d33b45;
+}
+
+.white-key:disabled,
+.black-key:disabled {
+  cursor: default;
+}
+
+.next-row {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.small-note {
+  text-align: center;
+  color: #718096;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+@media (max-width: 550px) {
+  body { padding: 8px; }
+  .container { padding: 14px 10px; }
+  .stats { gap: 12px; font-size: 14px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>🎹 Noten-Quiz</h1>
+
+  <div class="controls">
+    <select id="clefSelect">
+      <option value="bass">Bassschlüssel</option>
+      <option value="treble">Violinschlüssel</option>
+      <option value="alto">Altschlüssel</option>
+      <option value="tenor">Tenorschlüssel</option>
+      <option value="mixed">Alle Schlüssel gemischt</option>
+    </select>
+
+    <select id="difficulty">
+      <option value="easy">Leicht – ohne Vorzeichen</option>
+      <option value="medium">Mittel – Kreuze</option>
+      <option value="hard">Schwer – Kreuze und Bs</option>
+      <option value="expert">Experte – großer Tonumfang</option>
+    </select>
+  </div>
+
+  <div class="stats">
+    <span>Fragen: <span id="total">0</span></span>
+    <span>Richtig: <span id="correct">0</span></span>
+    <span>Falsch: <span id="wrong">0</span></span>
+    <span>Quote: <span id="accuracy">0%</span></span>
+  </div>
+
+  <div class="staff-wrap">
+    <div class="clef-name" id="clefName"></div>
+
+    <svg id="staff" viewBox="0 0 440 190" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#283449" stroke-width="1.5">
+        <line x1="35" y1="50" x2="410" y2="50"/>
+        <line x1="35" y1="70" x2="410" y2="70"/>
+        <line x1="35" y1="90" x2="410" y2="90"/>
+        <line x1="35" y1="110" x2="410" y2="110"/>
+        <line x1="35" y1="130" x2="410" y2="130"/>
+      </g>
+
+      <text id="clefSymbol"
+            x="40" y="100"
+            font-size="75"
+            fill="#182338"
+            font-family="serif">𝄢</text>
+
+      <text id="accidental"
+            x="205" y="100"
+            font-size="32"
+            text-anchor="middle"
+            fill="#182338"></text>
+
+      <g id="ledgerLines" stroke="#283449" stroke-width="1.5"></g>
+
+      <ellipse id="noteHead"
+               cx="250" cy="90"
+               rx="10" ry="7"
+               fill="#182338"
+               transform="rotate(-20 250 90)"/>
+
+      <line id="stem"
+            x1="259" y1="90"
+            x2="259" y2="35"
+            stroke="#182338"
+            stroke-width="2"/>
+    </svg>
+  </div>
+
+  <div id="feedback" class="feedback">
+    Tippe auf die passende Klaviertaste!
+  </div>
+
+  <div class="keyboard-heading">
+    Welche Taste gehört zu dieser Note?
+  </div>
+
+  <div class="keyboard-scroll" id="keyboardScroll">
+    <div class="keyboard" id="keyboard">
+      <div class="white-keys" id="whiteKeys"></div>
+      <div class="black-keys" id="blackKeys"></div>
+    </div>
+  </div>
+
+  <div class="small-note">
+    Die Klaviatur kann seitlich verschoben werden.
+    Höre dir die Taste durch Antippen an.
+  </div>
+
+  <div class="next-row">
+    <button class="primary" id="nextButton">Nächste Note →</button>
+  </div>
+
+</div>
+
+<script>
+const clefs = {
+  bass: {
+    symbol: "𝄢",
+    bottom: "G",
+    octave: 2,
+    name: "Bassschlüssel",
+    symbolY: 103
+  },
+  treble: {
+    symbol: "𝄞",
+    bottom: "E",
+    octave: 4,
+    name: "Violinschlüssel",
+    symbolY: 120
+  },
+  alto: {
+    symbol: "𝄡",
+    bottom: "F",
+    octave: 3,
+    name: "Altschlüssel",
+    symbolY: 120
+  },
+  tenor: {
+    symbol: "𝄡",
+    bottom: "D",
+    octave: 3,
+    name: "Tenorschlüssel",
+    symbolY: 99
+  }
+};
+
+const letters = ["C", "D", "E", "F", "G", "A", "H"];
+const semitones = {
+  C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, H: 11
+};
+
+let currentNote = null;
+let total = 0;
+let correct = 0;
+let wrong = 0;
+let answered = false;
+
+let instrument = null;
+let audioContext = null;
+let loadingInstrument = false;
+
+const whiteKeysElement = document.getElementById("whiteKeys");
+const blackKeysElement = document.getElementById("blackKeys");
+
+function getMidi(letter, octave, accidental) {
+  let midi = (octave + 1) * 12 + semitones[letter];
+
+  if (accidental === "#") midi++;
+  if (accidental === "b") midi--;
+
+  return midi;
+}
+
+function midiLabel(midi) {
+  const names = [
+    "C", "Cis", "D", "Dis", "E", "F",
+    "Fis", "G", "Gis", "A", "Ais", "H"
+  ];
+
+  const octave = Math.floor(midi / 12) - 1;
+  return names[midi % 12] + octave;
+}
+
+function getPositions(clefName) {
+  const clef = clefs[clefName];
+  const bottomIndex = letters.indexOf(clef.bottom);
+  const bottomAbsolute = clef.octave * 7 + bottomIndex;
+
+  const positions = [];
+
+  for (let i = 0; i <= 14; i++) {
+    const absolute = bottomAbsolute + i - 2;
+    const letterIndex = ((absolute % 7) + 7) % 7;
+    const octave = Math.floor(absolute / 7);
+
+    positions.push({
+      letter: letters[letterIndex],
+      octave,
+      y: 150 - i * 10
+    });
+  }
+
+  return positions;
+}
+
+function createKeyboard() {
+  whiteKeysElement.innerHTML = "";
+  blackKeysElement.innerHTML = "";
+
+  const startMidi = 36; // C2
+  const endMidi = 96;   // C7
+
+  let whiteIndex = 0;
+  const whiteMidiNumbers = [];
+
+  // Erst alle weißen Tasten aufbauen.
+  for (let midi = startMidi; midi <= endMidi; midi++) {
+    const pitchClass = midi % 12;
+
+    if ([0, 2, 4, 5, 7, 9, 11].includes(pitchClass)) {
+      const key = document.createElement("button");
+      key.className = "white-key";
+      key.dataset.midi = midi;
+      key.type = "button";
+      key.setAttribute("aria-label", midiLabel(midi));
+
+      if (pitchClass === 0) {
+        const label = document.createElement("span");
+        label.className = "key-label";
+        label.textContent = "C" + (Math.floor(midi / 12) - 1);
+        key.appendChild(label);
+      }
+
+      key.addEventListener("click", () => handleKeyPress(midi, key));
+
+      whiteKeysElement.appendChild(key);
+      whiteMidiNumbers.push(midi);
+      whiteIndex++;
+    }
+  }
+
+  // Danach schwarze Tasten anhand ihrer Position zwischen
+  // den weißen Tasten platzieren.
+  for (let midi = startMidi; midi <= endMidi; midi++) {
+    const pitchClass = midi % 12;
+
+    // Schwarze Tasten liegen zwischen C-D, D-E, F-G, G-A und A-H.
+    if ([1, 3, 6, 8, 10].includes(pitchClass)) {
+      const key = document.createElement("button");
+      key.className = "black-key";
+      key.dataset.midi = midi;
+      key.type = "button";
+      key.setAttribute("aria-label", midiLabel(midi));
+
+      // Die weiße Taste direkt links von der schwarzen Taste finden.
+      const previousWhiteMidi = midi - 1;
+      const previousWhiteIndex = whiteMidiNumbers.indexOf(previousWhiteMidi);
+
+      if (previousWhiteIndex !== -1) {
+        // Mittelpunkt der Grenze zwischen zwei weißen Tasten:
+        // (Index + 1) * 42px minus die halbe schwarze Tastenbreite.
+        const left = (previousWhiteIndex + 1) * 42 - 13.5;
+        key.style.left = left + "px";
+      }
+
+      key.addEventListener("click", () => handleKeyPress(midi, key));
+      blackKeysElement.appendChild(key);
+    }
+  }
+
+  // Die schwarze Tastaturfläche erhält dieselbe Breite wie die weißen Tasten.
+  blackKeysElement.style.width = (whiteIndex * 42) + "px";
+  document.getElementById("keyboard").style.width = (whiteIndex * 42) + "px";
+}
+
+async function loadPiano() {
+  if (instrument || loadingInstrument) return;
+
+  loadingInstrument = true;
+
+  try {
+    if (!audioContext) {
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+      audioContext = new AudioContextClass();
+    }
+
+    await audioContext.resume();
+
+    instrument = await Soundfont.instrument(
+      audioContext,
+      "acoustic_grand_piano",
+      { soundfont: "MusyngKite" }
+    );
+  } catch (error) {
+    console.warn("Klavier konnte nicht geladen werden:", error);
+  }
+
+  loadingInstrument = false;
+}
+
+function playMidi(midi) {
+  if (!instrument || !audioContext) return;
+
+  audioContext.resume();
+
+  instrument.play(
+    midi,
+    audioContext.currentTime,
+    { duration: 1.5, gain: 0.8 }
+  );
+}
+
+function handleKeyPress(midi, key) {
+  if (answered) return;
+
+  // Audio direkt durch die Nutzeraktion starten.
+  loadPiano();
+  playMidi(midi);
+
+  if (midi === currentNote.midi) {
+    answered = true;
+    total++;
+    correct++;
+
+    key.classList.add("correct");
+
+    showFeedback("✓ Richtig! Sehr gut!", "good");
+    updateStats();
+    disableKeyboard();
+
+  } else {
+    answered = true;
+    total++;
+    wrong++;
+
+    key.classList.add("wrong");
+
+    const correctKey = document.querySelector(
+      `[data-midi="${currentNote.midi}"]`
+    );
+
+    if (correctKey) {
+      correctKey.classList.add("correct");
+    }
+
+    showFeedback(
+      "✗ Leider falsch. Die richtige Taste ist grün markiert.",
+      "bad"
+    );
+
+    updateStats();
+    disableKeyboard();
+
+    setTimeout(() => {
+      playMidi(currentNote.midi);
+    }, 350);
+  }
+}
+
+function disableKeyboard() {
+  document.querySelectorAll(".white-key, .black-key").forEach(key => {
+    key.disabled = true;
+  });
+}
+
+function resetKeyboard() {
+  document.querySelectorAll(".white-key, .black-key").forEach(key => {
+    key.disabled = false;
+    key.classList.remove("correct", "wrong");
+  });
+}
+
+function showFeedback(message, type) {
+  const feedback = document.getElementById("feedback");
+  feedback.textContent = message;
+  feedback.className = "feedback " + type;
+}
+
+function updateStats() {
+  document.getElementById("total").textContent = total;
+  document.getElementById("correct").textContent = correct;
+  document.getElementById("wrong").textContent = wrong;
+
+  const accuracy = total === 0
+    ? 0
+    : Math.round(correct / total * 100);
+
+  document.getElementById("accuracy").textContent = accuracy + "%";
+}
+
+function newQuestion() {
+  answered = false;
+  resetKeyboard();
+
+  const selectedClef = document.getElementById("clefSelect").value;
+  const difficulty = document.getElementById("difficulty").value;
+
+  let clefName = selectedClef;
+
+  if (selectedClef === "mixed") {
+    const options = ["bass", "treble", "alto", "tenor"];
+    clefName = options[Math.floor(Math.random() * options.length)];
+  }
+
+  const positions = getPositions(clefName);
+
+  let min = 0;
+  let max = 14;
+
+  if (difficulty === "easy") {
+    min = 2;
+    max = 11;
+  }
+
+  const position = positions[
+    Math.floor(Math.random() * (max - min + 1)) + min
+  ];
+
+  let accidental = "";
+
+  if (difficulty === "medium") {
+    if (Math.random() < 0.25) accidental = "#";
+  }
+
+  if (difficulty === "hard" || difficulty === "expert") {
+    const chance = difficulty === "expert" ? 0.4 : 0.3;
+
+    if (Math.random() < chance) {
+      accidental = Math.random() < 0.5 ? "#" : "b";
+    }
+  }
+
+  const midi = getMidi(
+    position.letter,
+    position.octave,
+    accidental
+  );
+
+  currentNote = {
+    ...position,
+    accidental,
+    midi,
+    clefName
+  };
+
+  drawNote();
+  document.getElementById("clefName").textContent =
+    clefs[clefName].name;
+
+  document.getElementById("clefSymbol").textContent =
+    clefs[clefName].symbol;
+
+  document.getElementById("clefSymbol").setAttribute(
+    "y",
+    clefs[clefName].symbolY
+  );
+
+  showFeedback("Tippe auf die passende Klaviertaste!", "");
+
+  // Die Tastatur scrollt bei einer neuen Frage wieder an den Anfang.
+  document.getElementById("keyboardScroll").scrollLeft = 0;
+}
+
+function drawNote() {
+  const y = currentNote.y;
+
+  const noteHead = document.getElementById("noteHead");
+  const stem = document.getElementById("stem");
+  const accidental = document.getElementById("accidental");
+  const ledgerLines = document.getElementById("ledgerLines");
+
+  noteHead.setAttribute("cy", y);
+  noteHead.setAttribute("transform", `rotate(-20 250 ${y})`);
+
+  // Notenhals je nach Position.
+  if (y >= 90) {
+    stem.setAttribute("x1", 259);
+    stem.setAttribute("x2", 259);
+    stem.setAttribute("y1", y);
+    stem.setAttribute("y2", y - 55);
+  } else {
+    stem.setAttribute("x1", 241);
+    stem.setAttribute("x2", 241);
+    stem.setAttribute("y1", y);
+    stem.setAttribute("y2", y + 55);
+  }
+
+  accidental.textContent = currentNote.accidental;
+  accidental.setAttribute("y", y + 10);
+
+  // Hilfslinien oberhalb und unterhalb des Notensystems.
+  ledgerLines.innerHTML = "";
+
+  if (y >= 150) {
+    for (let lineY = 150; lineY <= y; lineY += 20) {
+      addLedgerLine(ledgerLines, lineY);
+    }
+  }
+
+  if (y <= 30) {
+    for (let lineY = 30; lineY >= y; lineY -= 20) {
+      addLedgerLine(ledgerLines, lineY);
+    }
+  }
+}
+
+function addLedgerLine(group, y) {
+  const line = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "line"
+  );
+
+  line.setAttribute("x1", 235);
+  line.setAttribute("x2", 275);
+  line.setAttribute("y1", y);
+  line.setAttribute("y2", y);
+
+  group.appendChild(line);
+}
+
+document.getElementById("nextButton").addEventListener(
+  "click",
+  newQuestion
+);
+
+document.getElementById("clefSelect").addEventListener(
+  "change",
+  newQuestion
+);
+
+document.getElementById("difficulty").addEventListener(
+  "change",
+  newQuestion
+);
+
+createKeyboard();
+newQuestion();
+</script>
+
+</body>
+</html>
