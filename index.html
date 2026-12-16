@@ -220,6 +220,29 @@ button.primary {
 </head>
 
 <body>
+
+<!-- Startbildschirm Overlay -->
+<div id="startScreen" class="start-screen">
+  <div class="start-card">
+    <div class="start-icon">🎹</div>
+    <h2>Noten-Quiz</h2>
+    <p class="start-subtitle">Trainiere deine Notenkenntnisse am Klavier</p>
+
+    <div class="highscore-box">
+      <div class="hs-item">
+        <span>🏆 Bester Rekord</span>
+        <strong id="hsBestCorrect">0 Richtig</strong>
+      </div>
+      <div class="hs-item">
+        <span>🔥 Beste Serie</span>
+        <strong id="hsBestStreak">0 in Folge</strong>
+      </div>
+    </div>
+
+    <button id="startQuizBtn" class="start-btn">Quiz starten →</button>
+  </div>
+</div>
+
 <div class="container">
 
   <h1>🎹 Noten-Quiz von Nicetato</h1>
