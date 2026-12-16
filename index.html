@@ -406,6 +406,8 @@ function getPositions(clefName) {
 }
 
 function createKeyboard() {
+  const scroller = document.getElementById("keyboardScroll");
+  const savedScroll = scroller ? scroller.scrollLeft : 0;
   whiteKeysElement.innerHTML = "";
   blackKeysElement.innerHTML = "";
 
@@ -439,6 +441,9 @@ function createKeyboard() {
       whiteMidiNumbers.push(midi);
       whiteIndex++;
     }
+    if (scroller && savedScroll > 0) {
+    scroller.scrollLeft = savedScroll;
+  }
   }
 
   // Danach schwarze Tasten anhand ihrer Position zwischen
@@ -568,7 +573,7 @@ function disableKeyboard() {
 }
 
 function resetKeyboard() {
-  const scroller = document.querySelector(".piano-container, .piano-wrapper, .keyboard-container") || document.querySelector(".piano")?.parentElement;
+  const scroller = document.getElementById("keyboardScroll");
   const savedScroll = scroller ? scroller.scrollLeft : 0;
 
   document.querySelectorAll(".white-key, .black-key").forEach(key => {
