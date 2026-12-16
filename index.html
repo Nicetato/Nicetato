@@ -216,6 +216,86 @@ button.primary {
   .container { padding: 14px 10px; }
   .stats { gap: 12px; font-size: 14px; }
 }
+   .start-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100dvh;
+    background-color: #e8ecf2;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+
+  .start-screen.hidden {
+    display: none !important;
+  }
+
+  .start-card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 28px 22px;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  }
+
+  .start-icon {
+    font-size: 52px;
+    margin-bottom: 8px;
+  }
+
+  .start-card h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+  }
+
+  .start-subtitle {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: #6e6e73;
+  }
+
+  .highscore-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    background: #f2f2f7;
+    padding: 14px 10px;
+    border-radius: 16px;
+    margin-bottom: 22px;
+  }
+
+  .hs-item span {
+    display: block;
+    font-size: 12px;
+    color: #6e6e73;
+    margin-bottom: 4px;
+  }
+
+  .hs-item strong {
+    font-size: 17px;
+    color: #1c1c1e;
+  }
+
+  .start-btn {
+    width: 100%;
+    padding: 16px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+    background: #007aff;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+</style>
+</head>
 </style>
 </head>
 
