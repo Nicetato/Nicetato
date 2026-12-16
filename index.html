@@ -546,12 +546,10 @@ function createKeyboard() {
       key.type = "button";
       key.setAttribute("aria-label", midiLabel(midi));
 
-      if (pitchClass === 0) {
-        const label = document.createElement("span");
-        label.className = "key-label";
-        label.textContent = "C" + (Math.floor(midi / 12) - 1);
-        key.appendChild(label);
-      }
+      const label = document.createElement("span");
+      label.className = "key-label";
+      label.textContent = midiLabel(midi);
+      key.appendChild(label);
 
       key.addEventListener("click", () => handleKeyPress(midi, key));
 
