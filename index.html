@@ -568,10 +568,19 @@ function disableKeyboard() {
 }
 
 function resetKeyboard() {
+  const scroller = document.querySelector(".piano-container, .piano-wrapper, .keyboard-container") || document.querySelector(".piano")?.parentElement;
+  const savedScroll = scroller ? scroller.scrollLeft : 0;
+
   document.querySelectorAll(".white-key, .black-key").forEach(key => {
     key.disabled = false;
     key.classList.remove("correct", "wrong");
   });
+
+  if (scroller) {
+    requestAnimationFrame(() => {
+      scroller.scrollLeft = savedScroll;
+    });
+  }
 }
 
 function showFeedback(message, type) {
