@@ -651,6 +651,7 @@ function handleKeyPress(midi, key) {
 
     showFeedback("✓ Richtig! Sehr gut!", "good");
     updateStats();
+    recordAnswerForHighscore(true, correct);
     disableKeyboard();
 
   } else {
@@ -674,6 +675,7 @@ function handleKeyPress(midi, key) {
     );
 
     updateStats();
+    recordAnswerForHighscore(false, correct);
     disableKeyboard();
 
     setTimeout(() => {
